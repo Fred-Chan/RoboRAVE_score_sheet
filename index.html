@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboRAVE 计分单导航 | Score Sheet Navigation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            gap: 5px;
+            border: 2px solid white;
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .lang-btn {
+            padding: 8px 16px;
+            border: none;
+            background-color: transparent;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .lang-btn.active {
+            background-color: white;
+            color: #667eea;
+        }
+
+        h1 {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .card-subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: #95a5a6;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .card-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .badge-climbing {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        .badge-fire {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .badge-line {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .badge-curling {
+            background-color: #1abc9c;
+            color: white;
+        }
+
+        .badge-maze {
+            background-color: #9b59b6;
+            color: white;
+        }
+
+        .badge-sumo {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        .badge-speed {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .badge-throwing {
+            background-color: #16a085;
+            color: white;
+        }
+
+        .badge-positioning {
+            background-color: #2980b9;
+            color: white;
+        }
+
+        .badge-tongxin {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 32px;
+            }
+
+            .lang-toggle {
+                position: static;
+                margin: 0 auto 20px;
+                width: fit-content;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="lang-toggle">
+                <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
+                <button class="lang-btn" onclick="switchLang('en')">English</button>
+            </div>
+            <h1 data-zh="RoboRAVE 计分单导航" data-en="RoboRAVE Score Sheets">RoboRAVE 计分单导航</h1>
+            <p class="subtitle" data-zh="选择您需要的计分单" data-en="Select the score sheet you need">选择您需要的计分单</p>
+        </div>
+
+        <div class="cards-grid">
+            <!-- 投掷挑战 -->
+            <a href="throwing_challenge_score_sheet.html" class="card">
+                <div class="card-icon">🎯</div>
+                <div class="card-title" data-zh="投掷挑战" data-en="Throwing Challenge">投掷挑战</div>
+                <div class="card-subtitle" data-zh="Throwing Challenge" data-en="Throwing Challenge">Throwing Challenge</div>
+                <div class="card-description" data-zh="投掷目标 + 精准度计分" data-en="Throw Target + Accuracy Scoring">投掷目标 + 精准度计分</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-throwing" data-zh="投掷挑战" data-en="Throwing">投掷挑战</span>
+                </div>
+            </a>
+
+            <!-- 童心趣搭 -->
+            <a href="tongxin_quda_score_sheet.html" class="card">
+                <div class="card-icon">🧩</div>
+                <div class="card-title" data-zh="童心趣搭" data-en="Tongxin Quda">童心趣搭</div>
+                <div class="card-subtitle" data-zh="Tongxin Quda Challenge" data-en="Tongxin Quda Challenge">Tongxin Quda Challenge</div>
+                <div class="card-description" data-zh="团队协作 + 搭建任务" data-en="Team Collaboration + Building Task">团队协作 + 搭建任务</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-tongxin" data-zh="协作挑战" data-en="Collaboration">协作挑战</span>
+                </div>
+            </a>
+
+            <!-- 极速挑战 -->
+            <a href="speed_challenge_score_sheet.html" class="card">
+                <div class="card-icon">⚡</div>
+                <div class="card-title" data-zh="极速挑战" data-en="Speed Challenge">极速挑战</div>
+                <div class="card-subtitle" data-zh="Speed Challenge" data-en="Speed Challenge">Speed Challenge</div>
+                <div class="card-description" data-zh="速度竞赛 + 时间记录" data-en="Speed Race + Time Recording">速度竞赛 + 时间记录</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-speed" data-zh="速度挑战" data-en="Speed">速度挑战</span>
+                </div>
+            </a>
+
+            <!-- 精英定位 -->
+            <a href="elite_positioning_score_sheet.html" class="card">
+                <div class="card-icon">📍</div>
+                <div class="card-title" data-zh="精英定位" data-en="Elite Positioning">精英定位</div>
+                <div class="card-subtitle" data-zh="Elite Positioning Challenge" data-en="Elite Positioning Challenge">Elite Positioning Challenge</div>
+                <div class="card-description" data-zh="精准定位 + 任务完成" data-en="Precise Positioning + Task Completion">精准定位 + 任务完成</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-positioning" data-zh="定位挑战" data-en="Positioning">定位挑战</span>
+                </div>
+            </a>
+
+            <!-- 冰壶挑战 -->
+            <a href="curling_score_sheet.html" class="card">
+                <div class="card-icon">🥌</div>
+                <div class="card-title" data-zh="冰壶挑战" data-en="Curling Challenge">冰壶挑战</div>
+                <div class="card-subtitle" data-zh="Curling Challenge" data-en="Curling Challenge">Curling Challenge</div>
+                <div class="card-description" data-zh="投掷冰壶 + 位置计分" data-en="Throw Curling + Position Scoring">投掷冰壶 + 位置计分</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-curling" data-zh="冰壶挑战" data-en="Curling">冰壶挑战</span>
+                </div>
+            </a>
+
+            <!-- 迷宫挑战 -->
+            <a href="maze_challenge_score_sheet.html" class="card">
+                <div class="card-icon">🌀</div>
+                <div class="card-title" data-zh="迷宫挑战" data-en="Maze Challenge">迷宫挑战</div>
+                <div class="card-subtitle" data-zh="Maze Challenge" data-en="Maze Challenge">Maze Challenge</div>
+                <div class="card-description" data-zh="迷宫探索 + 任务完成" data-en="Maze Exploration + Task Completion">迷宫探索 + 任务完成</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-maze" data-zh="迷宫挑战" data-en="Maze">迷宫挑战</span>
+                </div>
+            </a>
+
+            <!-- 相扑挑战 -->
+            <a href="sumobot_score_sheet.html" class="card">
+                <div class="card-icon">🤼</div>
+                <div class="card-title" data-zh="相扑挑战" data-en="Sumo Challenge">相扑挑战</div>
+                <div class="card-subtitle" data-zh="Sumo Challenge" data-en="Sumo Challenge">Sumo Challenge</div>
+                <div class="card-description" data-zh="机器人对战 + 推出圈外" data-en="Robot Battle + Push Out">机器人对战 + 推出圈外</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-sumo" data-zh="相扑挑战" data-en="Sumo">相扑挑战</span>
+                </div>
+            </a>
+
+            <!-- 循线挑战 - 小学组 -->
+            <a href="line_following_score_sheet.html" class="card">
+                <div class="card-icon">🤖</div>
+                <div class="card-title" data-zh="循线挑战（小学组）" data-en="Line Following (Junior)">循线挑战（小学组）</div>
+                <div class="card-subtitle" data-zh="Junior Spike / Junior LEGO" data-en="Junior Spike / Junior LEGO">Junior Spike / Junior LEGO</div>
+                <div class="card-description" data-zh="基础任务 + 附加任务 + 时间分" data-en="Base Task + Bonus Task + Time Score">基础任务 + 附加任务 + 时间分</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-line" data-zh="循线挑战" data-en="Line Following">循线挑战</span>
+                </div>
+            </a>
+
+            <!-- 循线挑战 - 小学开放组 -->
+            <a href="line_following_junior_open_score_sheet.html" class="card">
+                <div class="card-icon">🎯</div>
+                <div class="card-title" data-zh="循线挑战（小学开放组）" data-en="Line Following (Junior Open)">循线挑战（小学开放组）</div>
+                <div class="card-subtitle" data-zh="Junior Open Group" data-en="Junior Open Group">Junior Open Group</div>
+                <div class="card-description" data-zh="基础任务 + 附加任务 + 时间分" data-en="Base Task + Bonus Task + Time Score">基础任务 + 附加任务 + 时间分</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-line" data-zh="循线挑战" data-en="Line Following">循线挑战</span>
+                </div>
+            </a>
+
+            <!-- 循线挑战 - 中学开放组 & 成人组 -->
+            <a href="line_following_middle_adult_score_sheet.html" class="card">
+                <div class="card-icon">🏆</div>
+                <div class="card-title" data-zh="循线挑战（中学 & 成人）" data-en="Line Following (Middle & Adult)">循线挑战（中学 & 成人）</div>
+                <div class="card-subtitle" data-zh="Middle School Open / Adult" data-en="Middle School Open / Adult">Middle School Open / Adult</div>
+                <div class="card-description" data-zh="基础任务 + 附加任务 + 时间分" data-en="Base Task + Bonus Task + Time Score">基础任务 + 附加任务 + 时间分</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-line" data-zh="循线挑战" data-en="Line Following">循线挑战</span>
+                </div>
+            </a>
+
+            <!-- 灭火挑战 -->
+            <a href="fire_fighting_score_sheet.html" class="card">
+                <div class="card-icon">🔥</div>
+                <div class="card-title" data-zh="灭火挑战" data-en="Fire Fighting">灭火挑战</div>
+                <div class="card-subtitle" data-zh="Fire Fighting Challenge" data-en="Fire Fighting Challenge">Fire Fighting Challenge</div>
+                <div class="card-description" data-zh="4个火源 + 时间分（普通组/成人组）" data-en="4 Fire Sources + Time Bonus (Normal/Adult)">4个火源 + 时间分（普通组/成人组）</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-fire" data-zh="灭火挑战" data-en="Fire Fighting">灭火挑战</span>
+                </div>
+            </a>
+
+            <!-- 勇攀高峰 -->
+            <a href="alpinebot_score_sheet.html" class="card">
+                <div class="card-icon">🏔️</div>
+                <div class="card-title" data-zh="勇攀高峰" data-en="AlpineBot">勇攀高峰</div>
+                <div class="card-subtitle" data-zh="AlpineBot Challenge" data-en="AlpineBot Challenge">AlpineBot Challenge</div>
+                <div class="card-description" data-zh="爬坡任务 + 插旗任务 + 时间分" data-en="Climbing + Flagging + Time Bonus">爬坡任务 + 插旗任务 + 时间分</div>
+                <div style="text-align: center;">
+                    <span class="card-badge badge-climbing" data-zh="爬坡挑战" data-en="Climbing">爬坡挑战</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p data-zh="© 2024 RoboRAVE 计分单系统" data-en="© 2024 RoboRAVE Score Sheet System">© 2024 RoboRAVE 计分单系统</p>
+            <p data-zh="支持打印、保存图片、手写签名等功能" data-en="Support printing, saving images, handwritten signatures, etc.">支持打印、保存图片、手写签名等功能</p>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'zh';
+
+        function switchLang(lang) {
+            currentLang = lang;
+
+            // 更新语言按钮状态
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 更新所有带有 data-zh 和 data-en 的元素
+            document.querySelectorAll('[data-zh][data-en]').forEach(element => {
+                element.textContent = element.getAttribute('data-' + lang);
+            });
+        }
+    </script>
+</body>
+</html>

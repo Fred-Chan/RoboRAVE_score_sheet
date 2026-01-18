@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboRAVE 勇攀高峰计分单 | AlpineBot Score Sheet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .score-sheet {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 5px;
+            border: 2px solid #3498db;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .lang-btn {
+            padding: 8px 16px;
+            border: none;
+            background-color: white;
+            color: #3498db;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .lang-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-size: 28px;
+            border-bottom: 3px solid #e67e22;
+            padding-bottom: 15px;
+            padding-right: 120px;
+        }
+
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            min-width: 200px;
+        }
+
+        .info-item label {
+            font-weight: bold;
+            margin-right: 10px;
+            color: #34495e;
+            white-space: nowrap;
+        }
+
+        .info-item input {
+            flex: 1;
+            border: none;
+            border-bottom: 2px solid #bdc3c7;
+            padding: 5px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .info-item input:focus {
+            border-bottom-color: #e67e22;
+        }
+
+        .team-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .team-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            background-color: white;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .team-btn:hover {
+            border-color: #e67e22;
+        }
+
+        .team-btn.selected {
+            background-color: #e67e22;
+            color: white;
+            border-color: #e67e22;
+        }
+
+        .task-section {
+            margin-bottom: 30px;
+            padding: 30px;
+            background-color: #fef5e7;
+            border: 2px solid #e67e22;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .task-section.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .task-section.disabled::before {
+            content: '需要爬坡任务达到200分（登顶）';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            opacity: 1;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .task-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #d35400;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .task-btn {
+            padding: 15px 10px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            background-color: white;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .task-btn .score-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .task-btn .score-desc {
+            font-size: 12px;
+            font-weight: normal;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .task-btn:hover {
+            border-color: #e67e22;
+        }
+
+        .task-btn.selected {
+            background-color: #e67e22;
+            color: white;
+            border-color: #e67e22;
+        }
+
+        .task-display {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+        }
+
+        .penalty-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #fadbd8;
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+        }
+
+        .penalty-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            justify-content: center;
+        }
+
+        .penalty-option input[type="checkbox"] {
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+
+        .penalty-warning {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .time-score-section {
+            margin-bottom: 30px;
+            padding: 30px;
+            background-color: #e8f8f5;
+            border: 2px solid #27ae60;
+            border-radius: 8px;
+        }
+
+        .time-score-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .time-score-input-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .time-score-label {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .time-score-input {
+            width: 200px;
+            padding: 15px;
+            font-size: 32px;
+            text-align: center;
+            border: 3px solid #27ae60;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .time-score-display {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .numpad-btn {
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            border: 2px solid #27ae60;
+            border-radius: 8px;
+            background-color: white;
+            color: #27ae60;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .numpad-btn:hover {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .numpad-btn:active {
+            transform: scale(0.95);
+            background-color: #229954;
+        }
+
+        .numpad-btn.clear {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+            color: white;
+            font-size: 16px;
+        }
+
+        .numpad-btn.clear:hover {
+            background-color: #c0392b;
+        }
+
+        .numpad-btn.backspace {
+            background-color: #95a5a6;
+            border-color: #95a5a6;
+            color: white;
+            font-size: 16px;
+        }
+
+        .numpad-btn.backspace:hover {
+            background-color: #7f8c8d;
+        }
+
+        .total-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .total-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .signature-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+        }
+
+        .signature-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .signature-canvas-container {
+            position: relative;
+            background-color: white;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #signatureCanvas {
+            display: block;
+            width: 100%;
+            height: 150px;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .signature-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #bdc3c7;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .signature-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-clear-signature {
+            padding: 8px 20px;
+            font-size: 14px;
+            border: 2px solid #e74c3c;
+            border-radius: 5px;
+            background-color: white;
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-clear-signature:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .rules-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff9f0;
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+        }
+
+        .rules-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d68910;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .rules-section ol {
+            margin: 0;
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+
+        .rules-section li {
+            margin-bottom: 10px;
+            color: #5a5a5a;
+        }
+
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-print {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-reset {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-save-image {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-save-image:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* 打印模态框 */
+        .print-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .print-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .print-modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .print-modal-label {
+            font-size: 16px;
+            color: #34495e;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .print-count-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .print-count-btn {
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            background-color: white;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .print-count-btn:hover {
+            border-color: #3498db;
+        }
+
+        .print-count-btn.selected {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .print-modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-modal-cancel {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: 2px solid #95a5a6;
+            border-radius: 5px;
+            background-color: white;
+            color: #95a5a6;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-modal-confirm {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .print-container {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 5mm;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .score-sheet {
+                display: none !important;
+            }
+
+            .print-container {
+                display: block !important;
+                width: 100%;
+            }
+
+            .print-page {
+                width: 100%;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+            }
+
+            .print-page:last-child {
+                page-break-after: auto;
+            }
+
+            .print-header {
+                font-size: 14pt;
+                font-weight: bold;
+                padding: 3mm 0;
+                border-bottom: 2pt solid black;
+                margin-bottom: 3mm;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-shrink: 0;
+            }
+
+            .print-header-info {
+                display: flex;
+                gap: 8mm;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+            .print-grid {
+                display: grid;
+                gap: 3mm;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+                flex-grow: 1;
+            }
+
+            .print-item {
+                border: 1.5pt solid black;
+                padding: 3mm;
+                display: flex;
+                flex-direction: column;
+                position: relative;
+                page-break-inside: avoid;
+            }
+
+            .print-item-number {
+                position: absolute;
+                top: 2mm;
+                left: 2mm;
+                font-size: 20pt;
+                font-weight: bold;
+            }
+
+            .print-item-content {
+                display: flex;
+                flex-direction: column;
+                gap: 2mm;
+                padding-top: 8mm;
+                flex-grow: 1;
+            }
+
+            .print-section {
+                display: flex;
+                flex-direction: column;
+                gap: 1mm;
+                margin-bottom: 2mm;
+            }
+
+            .print-section-title {
+                font-size: 10pt;
+                font-weight: bold;
+                border-bottom: 1pt solid black;
+                padding-bottom: 1mm;
+            }
+
+            .print-task-row {
+                display: flex;
+                justify-content: space-between;
+                font-size: 8pt;
+                padding: 1mm 0;
+            }
+
+            .print-task-label {
+                flex: 1;
+            }
+
+            .print-task-score {
+                font-weight: bold;
+                min-width: 15mm;
+                text-align: right;
+            }
+
+            .print-total-row {
+                display: flex;
+                align-items: center;
+                font-size: 10pt;
+                gap: 3mm;
+                margin-top: auto;
+                padding-top: 2mm;
+                border-top: 1.5pt solid black;
+            }
+
+            .print-total-label {
+                font-weight: bold;
+            }
+
+            .print-total-input {
+                flex: 1;
+                border-bottom: 1pt solid black;
+                min-height: 8mm;
+            }
+
+            .print-signature-row {
+                display: flex;
+                align-items: center;
+                font-size: 9pt;
+                gap: 3mm;
+                margin-top: 2mm;
+            }
+
+            .print-signature-label {
+                font-weight: bold;
+                white-space: nowrap;
+            }
+
+            .print-signature-input {
+                flex: 1;
+                border-bottom: 1pt solid black;
+                min-height: 12mm;
+            }
+
+            .print-notes {
+                margin-top: 3mm;
+                padding-top: 2mm;
+                border-top: 1.5pt solid black;
+                font-size: 7pt;
+                line-height: 1.3;
+                page-break-inside: avoid;
+                flex-shrink: 0;
+            }
+
+            .buttons {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .score-sheet {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+                padding-bottom: 10px;
+                padding-right: 0;
+            }
+
+            .lang-toggle {
+                position: static;
+                margin: 0 auto 20px;
+                width: fit-content;
+            }
+
+            .info-section {
+                flex-direction: column;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .info-item {
+                font-size: 16px;
+                min-width: 100%;
+            }
+
+            .task-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .task-btn {
+                padding: 12px 8px;
+            }
+
+            .task-btn .score-value {
+                font-size: 20px;
+            }
+
+            .task-btn .score-desc {
+                font-size: 10px;
+            }
+
+            .time-score-input {
+                width: 150px;
+                font-size: 24px;
+                padding: 12px;
+            }
+
+            .numpad {
+                max-width: 100%;
+            }
+
+            .numpad-btn {
+                padding: 12px;
+                font-size: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            button {
+                width: 100%;
+                padding: 14px;
+            }
+
+            .print-count-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .print-modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="score-sheet">
+        <!-- 语言切换按钮 -->
+        <div class="lang-toggle">
+            <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
+            <button class="lang-btn" onclick="switchLang('en')">English</button>
+        </div>
+
+        <h1 data-zh="RoboRAVE 勇攀高峰计分单" data-en="RoboRAVE AlpineBot Score Sheet">RoboRAVE 勇攀高峰计分单</h1>
+
+        <div class="info-section">
+            <div class="info-item">
+                <label data-zh="队伍编号:" data-en="Team Number:">队伍编号:</label>
+                <input type="text" id="teamNumber" placeholder="Team No.">
+            </div>
+            <div class="info-item">
+                <label data-zh="队名:" data-en="Team Name:">队名:</label>
+                <input type="text" id="teamName" placeholder="Team Name">
+            </div>
+            <div class="info-item">
+                <label data-zh="分区:" data-en="Zone:">分区:</label>
+                <div class="team-selector">
+                    <button class="team-btn" onclick="selectTeam('A')">A</button>
+                    <button class="team-btn" onclick="selectTeam('B')">B</button>
+                    <button class="team-btn" onclick="selectTeam('C')">C</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 爬坡任务 -->
+        <div class="task-section">
+            <div class="task-title" data-zh="爬坡任务 Climbing" data-en="Climbing">爬坡任务 Climbing</div>
+            <div class="task-grid">
+                <button class="task-btn" onclick="selectClimbing(25)">
+                    <span class="score-value">25</span>
+                    <span class="score-desc" data-zh="机器人启动" data-en="Robot Start">机器人启动</span>
+                </button>
+                <button class="task-btn" onclick="selectClimbing(50)">
+                    <span class="score-value">50</span>
+                    <span class="score-desc" data-zh="越过线1" data-en="Cross line 1">越过线1</span>
+                </button>
+                <button class="task-btn" onclick="selectClimbing(75)">
+                    <span class="score-value">75</span>
+                    <span class="score-desc" data-zh="越过线2" data-en="Cross line 2">越过线2</span>
+                </button>
+                <button class="task-btn" onclick="selectClimbing(100)">
+                    <span class="score-value">100</span>
+                    <span class="score-desc" data-zh="越过线3" data-en="Cross line 3">越过线3</span>
+                </button>
+                <button class="task-btn" onclick="selectClimbing(200)">
+                    <span class="score-value">200</span>
+                    <span class="score-desc" data-zh="登顶" data-en="Summit">登顶</span>
+                </button>
+            </div>
+            <div class="task-display">
+                <span data-zh="爬坡任务得分:" data-en="Climbing Score:">爬坡任务得分:</span> <span id="climbingDisplay">0</span> <span data-zh="分" data-en="pts">分</span>
+            </div>
+        </div>
+
+        <!-- 插旗任务 -->
+        <div class="task-section disabled" id="flaggingSection">
+            <div class="task-title" data-zh="插旗任务 Flagging" data-en="Flagging">插旗任务 Flagging</div>
+            <div class="task-grid">
+                <button class="task-btn" onclick="selectFlagging(0)">
+                    <span class="score-value">0</span>
+                    <span class="score-desc" data-zh="旗帜不直立" data-en="Not Upright">旗帜不直立</span>
+                </button>
+                <button class="task-btn" onclick="selectFlagging(20)">
+                    <span class="score-value">20</span>
+                    <span class="score-desc" data-zh="外侧黑圈" data-en="Outer Black">外侧黑圈</span>
+                </button>
+                <button class="task-btn" onclick="selectFlagging(40)">
+                    <span class="score-value">40</span>
+                    <span class="score-desc" data-zh="外侧白圈" data-en="Outer White">外侧白圈</span>
+                </button>
+                <button class="task-btn" onclick="selectFlagging(60)">
+                    <span class="score-value">60</span>
+                    <span class="score-desc" data-zh="内侧黑圈" data-en="Inner Black">内侧黑圈</span>
+                </button>
+                <button class="task-btn" onclick="selectFlagging(80)">
+                    <span class="score-value">80</span>
+                    <span class="score-desc" data-zh="内侧白圈" data-en="Inner White">内侧白圈</span>
+                </button>
+                <button class="task-btn" onclick="selectFlagging(100)">
+                    <span class="score-value">100</span>
+                    <span class="score-desc" data-zh="圆心内" data-en="Center">圆心内</span>
+                </button>
+            </div>
+            <div class="task-display">
+                <span data-zh="插旗任务得分:" data-en="Flagging Score:">插旗任务得分:</span> <span id="flaggingDisplay">0</span> <span data-zh="分" data-en="pts">分</span>
+            </div>
+        </div>
+
+        <!-- 罚分区域 -->
+        <div class="penalty-section">
+            <label class="penalty-option">
+                <input type="checkbox" id="penaltyCheckbox" onchange="togglePenalty()">
+                <span data-zh="机器人接触到旗帜（旗帜、旗座、旗杆）" data-en="Robot touches the flag (flag, base, pole)">机器人接触到旗帜（旗帜、旗座、旗杆）</span>
+            </label>
+            <div class="penalty-warning" id="penaltyWarning" style="display: none;">
+                <span data-zh="⚠️ 插旗分数减少50%，且不计时间分" data-en="⚠️ Flagging score reduced by 50%, no time bonus">⚠️ 插旗分数减少50%，且不计时间分</span>
+            </div>
+        </div>
+
+        <!-- 时间分 -->
+        <div class="time-score-section">
+            <div class="time-score-title" data-zh="时间分 Time Bonus（最高120分）" data-en="Time Bonus (Max 120 pts)">时间分 Time Bonus（最高120分）</div>
+            <div class="time-score-input-container">
+                <label class="time-score-label" data-zh="时间分:" data-en="Time Score:">时间分:</label>
+                <input type="number" id="timeScore" class="time-score-input" min="0" max="120" value="0" readonly>
+            </div>
+            <div class="time-score-display">
+                <span data-zh="当前时间分:" data-en="Current Time Score:">当前时间分:</span> <span id="timeScoreDisplay">0</span> <span data-zh="分" data-en="pts">分</span>
+            </div>
+            <!-- 数字键盘 -->
+            <div class="numpad">
+                <button class="numpad-btn" onclick="inputTimeScore(7)">7</button>
+                <button class="numpad-btn" onclick="inputTimeScore(8)">8</button>
+                <button class="numpad-btn" onclick="inputTimeScore(9)">9</button>
+                <button class="numpad-btn" onclick="inputTimeScore(4)">4</button>
+                <button class="numpad-btn" onclick="inputTimeScore(5)">5</button>
+                <button class="numpad-btn" onclick="inputTimeScore(6)">6</button>
+                <button class="numpad-btn" onclick="inputTimeScore(1)">1</button>
+                <button class="numpad-btn" onclick="inputTimeScore(2)">2</button>
+                <button class="numpad-btn" onclick="inputTimeScore(3)">3</button>
+                <button class="numpad-btn clear" onclick="clearTimeScore()" data-zh="清除" data-en="Clear">清除</button>
+                <button class="numpad-btn" onclick="inputTimeScore(0)">0</button>
+                <button class="numpad-btn backspace" onclick="backspaceTimeScore()" data-zh="退格" data-en="Back">退格</button>
+            </div>
+        </div>
+
+        <!-- 总分 -->
+        <div class="total-section">
+            <div class="total-label" data-zh="总分 Total" data-en="Total Score">总分 Total</div>
+            <div class="total-value" id="totalScore">0</div>
+        </div>
+
+        <!-- 规则说明 -->
+        <div class="rules-section">
+            <div class="rules-title" data-zh="规则" data-en="Rules">规则</div>
+            <ol id="rulesList">
+                <li data-zh="爬坡任务：圈选机器人最远到达的位置分数（单选，不累加）。" data-en="Climbing: Select the furthest position reached by the robot (single choice, not cumulative).">爬坡任务：圈选机器人最远到达的位置分数（单选，不累加）。</li>
+                <li data-zh="插旗任务：圈选旗帜所在的位置分数（单选）。" data-en="Flagging: Select the position where the flag is placed (single choice).">插旗任务：圈选旗帜所在的位置分数（单选）。</li>
+                <li data-zh="如果机器人的一部分接触到旗帜（旗帜、旗座、旗杆），因旗帜获得的分数将减少50%，且不计时间分。" data-en="If any part of the robot touches the flag (flag, base, or pole), the flagging score is reduced by 50% and no time bonus is awarded.">如果机器人的一部分接触到旗帜（旗帜、旗座、旗杆），因旗帜获得的分数将减少50%，且不计时间分。</li>
+                <li data-zh="总分 = 爬坡任务分 + 插旗任务分（考虑罚分）+ 时间分（如无罚分）。" data-en="Total Score = Climbing Score + Flagging Score (with penalty if applicable) + Time Bonus (if no penalty).">总分 = 爬坡任务分 + 插旗任务分（考虑罚分）+ 时间分（如无罚分）。</li>
+            </ol>
+        </div>
+
+        <!-- 选手签字 -->
+        <div class="signature-section">
+            <div class="signature-title" data-zh="队员代表签名" data-en="Team Representative Signature">队员代表签名</div>
+            <div class="signature-canvas-container">
+                <canvas id="signatureCanvas"></canvas>
+                <div class="signature-placeholder" id="signaturePlaceholder" data-zh="请在此处签名" data-en="Sign here">请在此处签名</div>
+            </div>
+            <div class="signature-controls">
+                <button class="btn-clear-signature" onclick="clearSignature()" data-zh="清除签名" data-en="Clear Signature">清除签名</button>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="buttons">
+            <button class="btn-save-image" onclick="saveAsImage()" data-zh="保存为图片" data-en="Save as Image">保存为图片</button>
+            <button class="btn-print" onclick="showPrintModal()" data-zh="打印计分单" data-en="Print Score Sheet">打印计分单</button>
+            <button class="btn-reset" onclick="resetForm()" data-zh="重置" data-en="Reset">重置</button>
+        </div>
+    </div>
+
+    <!-- 打印模态框 -->
+    <div class="print-modal" id="printModal">
+        <div class="print-modal-content">
+            <div class="print-modal-title" data-zh="选择打印数量" data-en="Select Print Quantity">选择打印数量</div>
+            <label class="print-modal-label" data-zh="请选择要打印的空白计分单数量:" data-en="Select the number of blank score sheets to print:">请选择要打印的空白计分单数量:</label>
+            <div class="print-count-selector">
+                <button class="print-count-btn selected" onclick="selectPrintCount(4)">4</button>
+            </div>
+            <div class="print-modal-buttons">
+                <button class="btn-modal-cancel" onclick="closePrintModal()" data-zh="取消" data-en="Cancel">取消</button>
+                <button class="btn-modal-confirm" onclick="confirmPrint()" data-zh="确认打印" data-en="Confirm Print">确认打印</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打印容器 (默认隐藏) -->
+    <div class="print-container" id="printContainer" style="display: none;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        let selectedTeam = null;
+        let printCount = 4;
+        let climbingScore = 0;
+        let flaggingScore = 0;
+        let timeScore = 0;
+        let hasPenalty = false;
+        const MAX_TIME_SCORE = 120; // 时间分最高120分
+        let currentLang = 'zh';
+
+        // 手写签名相关变量
+        let canvas, ctx;
+        let isDrawing = false;
+        let hasSignature = false;
+
+        // 语言切换
+        function switchLang(lang) {
+            currentLang = lang;
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            document.querySelectorAll('[data-zh][data-en]').forEach(element => {
+                if (element.tagName === 'INPUT') {
+                    element.placeholder = element.getAttribute('data-' + lang);
+                } else {
+                    element.textContent = element.getAttribute('data-' + lang);
+                }
+            });
+
+            // 更新禁用提示文本
+            updateDisabledMessage();
+        }
+
+        // 更新禁用提示文本
+        function updateDisabledMessage() {
+            const flaggingSection = document.getElementById('flaggingSection');
+            if (flaggingSection.classList.contains('disabled')) {
+                const message = currentLang === 'zh' ? '需要爬坡任务达到200分（登顶）' : 'Climbing task must reach 200 points (Summit)';
+                flaggingSection.style.setProperty('--before-content', `"${message}"`);
+            }
+        }
+
+        // 打印相关函数
+        function showPrintModal() {
+            document.getElementById('printModal').style.display = 'flex';
+        }
+
+        function closePrintModal() {
+            document.getElementById('printModal').style.display = 'none';
+        }
+
+        function selectPrintCount(count) {
+            printCount = count;
+            document.querySelectorAll('.print-count-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        function confirmPrint() {
+            closePrintModal();
+            generatePrintContent();
+            setTimeout(() => window.print(), 100);
+        }
+
+        function generatePrintContent() {
+            const container = document.getElementById('printContainer');
+            container.innerHTML = '';
+
+            const page = document.createElement('div');
+            page.className = 'print-page';
+
+            const header = document.createElement('div');
+            header.className = 'print-header';
+            const titleText = currentLang === 'zh' ? 'RoboRAVE 国际大会计分单：勇攀高峰' : 'RoboRAVE Score Sheet: AlpineBot';
+            const teamNoText = currentLang === 'zh' ? '队伍编号 Team No.' : 'Team No.';
+            const teamNameText = currentLang === 'zh' ? '队名 Team Name' : 'Team Name';
+            const zoneText = currentLang === 'zh' ? '分区' : 'Zone';
+
+            header.innerHTML = `
+                <div>${titleText}</div>
+                <div class="print-header-info">
+                    <div>${teamNoText}: _______________</div>
+                    <div>${teamNameText}: _______________</div>
+                    <div style="font-size: 24pt; border: 2pt solid black; padding: 0 5mm; margin-left: 5mm;">A</div>
+                </div>
+            `;
+            page.appendChild(header);
+
+            const grid = document.createElement('div');
+            grid.className = 'print-grid';
+
+            for (let i = 1; i <= 4; i++) {
+                const item = createPrintItem(i);
+                grid.appendChild(item);
+            }
+
+            page.appendChild(grid);
+
+            const notes = document.createElement('div');
+            notes.className = 'print-notes';
+
+            if (currentLang === 'zh') {
+                notes.innerHTML = `
+                    备注：爬坡任务分+插旗任务分+时间分=总分<br>
+                    如果机器人的一部分接触到旗帜（旗帜、旗座、旗杆），因旗帜获得的分数将减少50%，且不计时间分
+                `;
+            } else {
+                notes.innerHTML = `
+                    Note: Total Score = Climbing Score + Flagging Score + Time Bonus<br>
+                    If any part of the robot touches the flag (flag, base, or pole), the flagging score is reduced by 50% and no time bonus is awarded.
+                `;
+            }
+            page.appendChild(notes);
+
+            container.appendChild(page);
+        }
+
+        function createPrintItem(number) {
+            const item = document.createElement('div');
+            item.className = 'print-item';
+
+            const climbingText = currentLang === 'zh' ? '爬坡任务 Climbing' : 'Climbing';
+            const flaggingText = currentLang === 'zh' ? '插旗任务 Flagging' : 'Flagging';
+            const totalText = currentLang === 'zh' ? '总分 Total' : 'Total';
+            const signText = currentLang === 'zh' ? '签名 Sign' : 'Sign';
+            const timeBonusText = currentLang === 'zh' ? '时间分 Time bonus' : 'Time bonus';
+            const penaltyText = currentLang === 'zh' ? '接触旗帜切分 Robot touches the flag' : 'Robot touches the flag';
+
+            const climbingTasks = [
+                { zh: '机器人启动', en: 'Robot Start', score: '25' },
+                { zh: '越过线 Cross line 1', en: 'Cross line 1', score: '50' },
+                { zh: '越过线 Cross line 2', en: 'Cross line 2', score: '75' },
+                { zh: '越过线 Cross line 3', en: 'Cross line 3', score: '100' },
+                { zh: '登顶 Summit', en: 'Summit', score: '200' }
+            ];
+
+            const flaggingTasks = [
+                { zh: '旗帜不直立 Flag Not Upright', en: 'Flag Not Upright', score: '0' },
+                { zh: '旗帜在外侧黑圈 at Outer Black Circle', en: 'at Outer Black Circle', score: '20' },
+                { zh: '旗帜在外侧白圈 at Outer White Circle', en: 'at Outer White Circle', score: '40' },
+                { zh: '旗帜在内侧黑圈 at Inner Black Circle', en: 'at Inner Black Circle', score: '60' },
+                { zh: '旗帜在内侧白圈 at Inner White Circle', en: 'at Inner White Circle', score: '80' },
+                { zh: '旗帜完全在圆心内 at Center Circle', en: 'at Center Circle', score: '100' }
+            ];
+
+            let climbingHTML = '';
+            climbingTasks.forEach(task => {
+                const label = currentLang === 'zh' ? task.zh : task.en;
+                climbingHTML += `
+                    <div class="print-task-row">
+                        <span class="print-task-label">${label}</span>
+                        <span class="print-task-score">${task.score}</span>
+                    </div>
+                `;
+            });
+
+            let flaggingHTML = '';
+            flaggingTasks.forEach(task => {
+                const label = currentLang === 'zh' ? task.zh : task.en;
+                flaggingHTML += `
+                    <div class="print-task-row">
+                        <span class="print-task-label">${label}</span>
+                        <span class="print-task-score">${task.score}</span>
+                    </div>
+                `;
+            });
+
+            item.innerHTML = `
+                <div class="print-item-number">${number}</div>
+                <div class="print-item-content">
+                    <div class="print-section">
+                        <div class="print-section-title">${climbingText}</div>
+                        ${climbingHTML}
+                    </div>
+                    <div class="print-section">
+                        <div class="print-section-title">${flaggingText}</div>
+                        ${flaggingHTML}
+                    </div>
+                    <div class="print-task-row" style="font-size: 9pt; margin-top: 2mm;">
+                        <span class="print-task-label">${timeBonusText}</span>
+                        <span class="print-task-score"></span>
+                    </div>
+                    <div class="print-task-row" style="font-size: 8pt; margin-top: 1mm;">
+                        <span class="print-task-label">${penaltyText}</span>
+                        <span class="print-task-score"></span>
+                    </div>
+                    <div class="print-total-row">
+                        <span class="print-total-label">${totalText}</span>
+                        <div class="print-total-input"></div>
+                    </div>
+                    <div class="print-signature-row">
+                        <span class="print-signature-label">${signText}</span>
+                        <div class="print-signature-input"></div>
+                    </div>
+                </div>
+            `;
+            return item;
+        }
+
+        // 初始化签名画布
+        function initSignature() {
+            canvas = document.getElementById('signatureCanvas');
+            ctx = canvas.getContext('2d');
+
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = 150;
+
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            hidePlaceholder();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+            hasSignature = true;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            hidePlaceholder();
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!isDrawing) return;
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            ctx.stroke();
+            hasSignature = true;
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSignature = false;
+            showPlaceholder();
+        }
+
+        function hidePlaceholder() {
+            document.getElementById('signaturePlaceholder').style.display = 'none';
+        }
+
+        function showPlaceholder() {
+            document.getElementById('signaturePlaceholder').style.display = 'block';
+        }
+
+        // 队伍选择
+        function selectTeam(team) {
+            selectedTeam = team;
+            document.querySelectorAll('.team-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // 爬坡任务选择
+        function selectClimbing(score) {
+            climbingScore = score;
+            document.querySelectorAll('.task-section:nth-of-type(1) .task-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.getElementById('climbingDisplay').textContent = score;
+
+            // 启用或禁用插旗任务区域
+            const flaggingSection = document.getElementById('flaggingSection');
+            if (score === 200) {
+                flaggingSection.classList.remove('disabled');
+            } else {
+                flaggingSection.classList.add('disabled');
+                // 清除插旗任务分和罚分
+                flaggingScore = 0;
+                document.getElementById('flaggingDisplay').textContent = '0';
+                document.getElementById('penaltyCheckbox').checked = false;
+                hasPenalty = false;
+                document.getElementById('penaltyWarning').style.display = 'none';
+                // 清除插旗按钮选中状态
+                document.querySelectorAll('#flaggingSection .task-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+            }
+
+            calculateTotal();
+        }
+
+        // 插旗任务选择
+        function selectFlagging(score) {
+            flaggingScore = score;
+            document.querySelectorAll('.task-section:nth-of-type(2) .task-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.getElementById('flaggingDisplay').textContent = score;
+            calculateTotal();
+        }
+
+        // 罚分切换
+        function togglePenalty() {
+            hasPenalty = document.getElementById('penaltyCheckbox').checked;
+            const warning = document.getElementById('penaltyWarning');
+            warning.style.display = hasPenalty ? 'block' : 'none';
+            calculateTotal();
+        }
+
+        // 时间分输入相关函数
+        function inputTimeScore(num) {
+            const timeInput = document.getElementById('timeScore');
+            let currentValue = timeInput.value || '0';
+
+            if (currentValue === '0') {
+                currentValue = String(num);
+            } else {
+                currentValue = currentValue + String(num);
+            }
+
+            let newValue = parseInt(currentValue);
+
+            // 限制最大值为120
+            if (newValue > MAX_TIME_SCORE) {
+                newValue = MAX_TIME_SCORE;
+            }
+
+            timeInput.value = newValue;
+            timeScore = newValue;
+            document.getElementById('timeScoreDisplay').textContent = newValue;
+            calculateTotal();
+        }
+
+        function clearTimeScore() {
+            document.getElementById('timeScore').value = '0';
+            document.getElementById('timeScoreDisplay').textContent = '0';
+            timeScore = 0;
+            calculateTotal();
+        }
+
+        function backspaceTimeScore() {
+            const timeInput = document.getElementById('timeScore');
+            let currentValue = timeInput.value || '0';
+
+            if (currentValue.length > 1) {
+                currentValue = currentValue.slice(0, -1);
+            } else {
+                currentValue = '0';
+            }
+
+            timeInput.value = currentValue;
+            timeScore = parseInt(currentValue);
+            document.getElementById('timeScoreDisplay').textContent = currentValue;
+            calculateTotal();
+        }
+
+        // 计算总分
+        function calculateTotal() {
+            let actualFlaggingScore = flaggingScore;
+            let actualTimeScore = timeScore;
+
+            // 如果有罚分
+            if (hasPenalty) {
+                actualFlaggingScore = Math.floor(flaggingScore * 0.5); // 插旗分数减少50%
+                actualTimeScore = 0; // 不计时间分
+            }
+
+            const total = climbingScore + actualFlaggingScore + actualTimeScore;
+            document.getElementById('totalScore').textContent = total;
+
+            // 更新插旗得分显示
+            document.getElementById('flaggingDisplay').textContent = actualFlaggingScore;
+            // 更新时间分显示
+            document.getElementById('timeScoreDisplay').textContent = actualTimeScore;
+        }
+
+        function resetForm() {
+            const confirmText = currentLang === 'zh' ? '确定要重置所有数据吗?' : 'Are you sure you want to reset all data?';
+            if (confirm(confirmText)) {
+                document.getElementById('teamNumber').value = '';
+                document.getElementById('teamName').value = '';
+                document.getElementById('penaltyCheckbox').checked = false;
+                selectedTeam = null;
+                climbingScore = 0;
+                flaggingScore = 0;
+                timeScore = 0;
+                hasPenalty = false;
+
+                document.querySelectorAll('.team-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                document.querySelectorAll('.task-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+
+                document.getElementById('climbingDisplay').textContent = '0';
+                document.getElementById('flaggingDisplay').textContent = '0';
+                document.getElementById('timeScore').value = '0';
+                document.getElementById('timeScoreDisplay').textContent = '0';
+                document.getElementById('penaltyWarning').style.display = 'none';
+
+                // 重置插旗任务禁用状态
+                document.getElementById('flaggingSection').classList.add('disabled');
+
+                clearSignature();
+                calculateTotal();
+            }
+        }
+
+        async function saveAsImage() {
+            try {
+                const buttonsDiv = document.querySelector('.buttons');
+                const langToggle = document.querySelector('.lang-toggle');
+                buttonsDiv.style.display = 'none';
+                langToggle.style.display = 'none';
+
+                const canvas = await html2canvas(document.querySelector('.score-sheet'), {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    logging: false,
+                    useCORS: true
+                });
+
+                buttonsDiv.style.display = 'flex';
+                langToggle.style.display = 'flex';
+
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    const timestamp = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/[/:]/g, '-').replace(/\s/g, '_');
+                    const filename = currentLang === 'zh' ?
+                        `RoboRAVE勇攀高峰计分单_${timestamp}.png` :
+                        `RoboRAVE_AlpineBot_Score_Sheet_${timestamp}.png`;
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+            } catch (error) {
+                const errorText = currentLang === 'zh' ? '保存图片失败，请重试' : 'Failed to save image, please try again';
+                alert(errorText);
+                console.error('保存图片错误:', error);
+                document.querySelector('.buttons').style.display = 'flex';
+                document.querySelector('.lang-toggle').style.display = 'flex';
+            }
+        }
+
+        window.onload = function() {
+            initSignature();
+            calculateTotal();
+        };
+    </script>
+</body>
+</html>

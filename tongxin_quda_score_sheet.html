@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboRAVE 童心趣搭计分单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .score-sheet {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-size: 28px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+        }
+
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .info-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+        }
+
+        .info-item label {
+            font-weight: bold;
+            margin-right: 10px;
+            color: #34495e;
+        }
+
+        .info-item input {
+            flex: 1;
+            border: none;
+            border-bottom: 2px solid #bdc3c7;
+            padding: 5px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .info-item input:focus {
+            border-bottom-color: #3498db;
+        }
+
+        .team-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .team-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            background-color: white;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .team-btn:hover {
+            border-color: #3498db;
+        }
+
+        .team-btn.selected {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .scoring-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .scoring-section {
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .section-title {
+            background-color: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .score-row {
+            display: grid;
+            grid-template-columns: 55px 15px 1fr 15px 90px;
+            align-items: center;
+            padding: 15px 10px;
+            border-bottom: 1px solid #ecf0f1;
+            gap: 5px;
+        }
+
+        .score-row:last-child {
+            border-bottom: none;
+        }
+
+        .score-row:hover {
+            background-color: #f8f9fa;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .multiply {
+            font-size: 20px;
+            text-align: center;
+            color: #7f8c8d;
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .counter-btn {
+            width: 38px;
+            height: 38px;
+            font-size: 22px;
+            font-weight: bold;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            flex-shrink: 0;
+        }
+
+        .counter-btn:active {
+            transform: scale(0.95);
+            background-color: #2980b9;
+        }
+
+        .counter-btn.minus {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .counter-btn.minus:active {
+            background-color: #c0392b;
+        }
+
+        .counter-value {
+            min-width: 45px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            color: #2c3e50;
+            flex-shrink: 0;
+        }
+
+        .equals {
+            font-size: 20px;
+            text-align: center;
+            color: #7f8c8d;
+        }
+
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            color: #27ae60;
+            background-color: #ecf0f1;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .time-score-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff9e6;
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+        }
+
+        .time-score-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d68910;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .time-input-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .time-input-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .time-input {
+            width: 120px;
+            padding: 10px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #f39c12;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .time-input:focus {
+            border-color: #d68910;
+        }
+
+        .time-score-result {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            padding: 10px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .numpad-btn {
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+            background-color: white;
+            color: #d68910;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .numpad-btn:hover {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .numpad-btn:active {
+            transform: scale(0.95);
+            background-color: #d68910;
+        }
+
+        .numpad-btn.clear {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+            color: white;
+            font-size: 16px;
+        }
+
+        .numpad-btn.clear:hover {
+            background-color: #c0392b;
+        }
+
+        .numpad-btn.backspace {
+            background-color: #95a5a6;
+            border-color: #95a5a6;
+            color: white;
+            font-size: 16px;
+        }
+
+        .numpad-btn.backspace:hover {
+            background-color: #7f8c8d;
+        }
+
+        .prop-counter {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .prop-counter-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .prop-counter-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .prop-counter-remaining {
+            font-size: 18px;
+            color: #7f8c8d;
+        }
+
+        .total-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .total-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-print {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-reset {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-save-image {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-save-image:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .signature-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+        }
+
+        .signature-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .signature-canvas-container {
+            position: relative;
+            background-color: white;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #signatureCanvas {
+            display: block;
+            width: 100%;
+            height: 150px;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .signature-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #bdc3c7;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .signature-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-clear-signature {
+            padding: 8px 20px;
+            font-size: 14px;
+            border: 2px solid #e74c3c;
+            border-radius: 5px;
+            background-color: white;
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-clear-signature:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .rules-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff9f0;
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+        }
+
+        .rules-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d68910;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .rules-section ol {
+            margin: 0;
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+
+        .rules-section li {
+            margin-bottom: 10px;
+            color: #5a5a5a;
+        }
+
+        /* 打印模态框 */
+        .print-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .print-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .print-modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .print-modal-label {
+            font-size: 16px;
+            color: #34495e;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .print-count-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .print-count-btn {
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            background-color: white;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .print-count-btn:hover {
+            border-color: #3498db;
+        }
+
+        .print-count-btn.selected {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .print-modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-modal-cancel {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: 2px solid #95a5a6;
+            border-radius: 5px;
+            background-color: white;
+            color: #95a5a6;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-modal-confirm {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .print-container {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 5mm;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .score-sheet {
+                display: none !important;
+            }
+
+            .print-container {
+                display: block !important;
+                width: 100%;
+            }
+
+            .print-page {
+                width: 100%;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+            }
+
+            .print-page:last-child {
+                page-break-after: auto;
+            }
+
+            .print-header {
+                font-size: 11pt;
+                font-weight: bold;
+                padding: 2mm 0;
+                border-bottom: 1.5pt solid black;
+                margin-bottom: 1.5mm;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-shrink: 0;
+            }
+
+            .print-header-team {
+                display: flex;
+                gap: 6mm;
+                align-items: center;
+            }
+
+            .print-grid {
+                display: grid;
+                gap: 2mm;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+                flex-shrink: 0;
+            }
+
+            .print-grid.count-1 .print-item:nth-child(n+2),
+            .print-grid.count-2 .print-item:nth-child(n+3),
+            .print-grid.count-3 .print-item:nth-child(n+4) {
+                display: none;
+            }
+
+            .print-item {
+                border: 1.5pt solid black;
+                padding: 3mm;
+                display: flex;
+                flex-direction: column;
+                position: relative;
+                page-break-inside: avoid;
+            }
+
+            .print-item-number {
+                position: absolute;
+                top: 2mm;
+                left: 2mm;
+                font-size: 16pt;
+                font-weight: bold;
+            }
+
+            .print-item-title {
+                font-size: 14pt;
+                font-weight: bold;
+                text-align: center;
+                margin-bottom: 2mm;
+                padding-top: 5mm;
+            }
+
+            .print-scoring {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5mm;
+                margin-bottom: 2mm;
+            }
+
+            .print-score-row {
+                display: flex;
+                align-items: center;
+                padding: 1.5mm 0;
+                font-size: 10pt;
+            }
+
+            .print-score-value {
+                min-width: 18mm;
+                font-weight: bold;
+                text-align: right;
+            }
+
+            .print-multiply {
+                padding: 0 1mm;
+            }
+
+            .print-input-line {
+                width: 20mm;
+                border-bottom: 1pt solid black;
+                margin: 0 1mm;
+                height: 4mm;
+            }
+
+            .print-equals {
+                padding: 0 1mm;
+            }
+
+            .print-result-line {
+                width: 20mm;
+                border-bottom: 1pt solid black;
+                height: 4mm;
+            }
+
+            .print-time-section {
+                margin-top: 2mm;
+                padding-top: 2mm;
+                border-top: 1pt solid black;
+                font-size: 9pt;
+            }
+
+            .print-info-section {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 2mm;
+                padding-top: 2mm;
+                border-top: 1pt solid black;
+                font-size: 8pt;
+                flex-wrap: wrap;
+                gap: 2mm;
+            }
+
+            .print-info-item {
+                display: flex;
+                align-items: center;
+            }
+
+            .print-info-label {
+                font-weight: bold;
+                margin-right: 1.5mm;
+            }
+
+            .print-info-input {
+                border-bottom: 1pt solid black;
+                min-width: 15mm;
+                height: 4mm;
+            }
+
+            .print-notes {
+                margin-top: 1.5mm;
+                padding-top: 1.5mm;
+                border-top: 1.5pt solid black;
+                font-size: 7pt;
+                line-height: 1.2;
+                page-break-inside: avoid;
+                flex-shrink: 0;
+            }
+
+            .print-notes ol {
+                margin: 0;
+                padding-left: 10pt;
+            }
+
+            .print-notes li {
+                margin-bottom: 0.5mm;
+            }
+
+            .buttons {
+                display: none !important;
+            }
+
+            .info-item input {
+                border-bottom: 1px solid #000;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .score-sheet {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+                padding-bottom: 10px;
+            }
+
+            .info-section {
+                flex-direction: column;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .info-item {
+                font-size: 16px;
+            }
+
+            .score-row {
+                grid-template-columns: 45px 12px 1fr 12px 75px;
+                padding: 12px 8px;
+                gap: 4px;
+            }
+
+            .section-title {
+                font-size: 18px;
+                padding: 10px;
+            }
+
+            .score-value {
+                font-size: 16px;
+            }
+
+            .multiply, .equals {
+                font-size: 16px;
+            }
+
+            .counter-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 20px;
+            }
+
+            .counter-value {
+                font-size: 18px;
+                min-width: 35px;
+            }
+
+            .result {
+                font-size: 15px;
+                padding: 5px 4px;
+            }
+
+            .prop-counter {
+                padding: 12px;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .prop-counter-label {
+                font-size: 16px;
+            }
+
+            .prop-counter-value {
+                font-size: 20px;
+            }
+
+            .prop-counter-remaining {
+                font-size: 16px;
+            }
+
+            .total-section {
+                padding: 20px;
+            }
+
+            .total-label {
+                font-size: 20px;
+            }
+
+            .total-value {
+                font-size: 40px;
+            }
+
+            .rules-section {
+                padding: 15px;
+            }
+
+            .rules-section ol {
+                padding-left: 20px;
+                font-size: 14px;
+            }
+
+            .rules-section li {
+                margin-bottom: 8px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            button {
+                width: 100%;
+                padding: 14px;
+            }
+
+            .print-count-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .print-modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .numpad {
+                max-width: 100%;
+            }
+
+            .numpad-btn {
+                padding: 12px;
+                font-size: 20px;
+            }
+
+            .time-score-section {
+                padding: 15px;
+            }
+
+            .time-input {
+                width: 100px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="score-sheet">
+        <h1>RoboRAVE 童心趣搭计分单</h1>
+
+        <div class="info-section">
+            <div class="info-item">
+                <label>队伍编号:</label>
+                <input type="text" id="teamNumber" placeholder="输入队伍编号">
+            </div>
+            <div class="info-item">
+                <label>场地编号:</label>
+                <input type="text" id="fieldNumber" placeholder="输入场地编号">
+            </div>
+            <div class="info-item">
+                <label>分区:</label>
+                <div class="team-selector">
+                    <button class="team-btn" onclick="selectTeam('A')">A</button>
+                    <button class="team-btn" onclick="selectTeam('B')">B</button>
+                    <button class="team-btn" onclick="selectTeam('C')">C</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="scoring-grid">
+            <!-- 道具得分区 -->
+            <div class="scoring-section">
+                <div class="section-title">道具得分</div>
+                <div class="score-row">
+                    <div class="score-value">10</div>
+                    <div class="multiply">×</div>
+                    <div class="counter-controls">
+                        <button class="counter-btn minus" onclick="changeValue('prop10', -1)">-</button>
+                        <div class="counter-value" id="prop10">0</div>
+                        <button class="counter-btn" onclick="changeValue('prop10', 1)">+</button>
+                    </div>
+                    <div class="equals">=</div>
+                    <div class="result" id="resultProp10">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 道具总数统计 -->
+        <div class="prop-counter">
+            <span class="prop-counter-label">道具统计:</span>
+            <span class="prop-counter-value" id="propUsed">0</span>
+            <span class="prop-counter-remaining">/ 20</span>
+            <span class="prop-counter-remaining" id="propRemaining">(剩余 20 个)</span>
+        </div>
+
+        <!-- 时间分 -->
+        <div class="time-score-section">
+            <div class="time-score-title">时间分(最高180分)</div>
+            <div class="time-input-container">
+                <label class="time-input-label">时间分:</label>
+                <input type="number" id="timeScore" class="time-input" min="0" max="180" value="0" oninput="calculate()" readonly>
+            </div>
+            <div class="time-score-result">
+                当前时间分: <span id="timeScoreDisplay">0</span> 分
+            </div>
+            <!-- 数字键盘 -->
+            <div class="numpad">
+                <button class="numpad-btn" onclick="inputNumber(7)">7</button>
+                <button class="numpad-btn" onclick="inputNumber(8)">8</button>
+                <button class="numpad-btn" onclick="inputNumber(9)">9</button>
+                <button class="numpad-btn" onclick="inputNumber(4)">4</button>
+                <button class="numpad-btn" onclick="inputNumber(5)">5</button>
+                <button class="numpad-btn" onclick="inputNumber(6)">6</button>
+                <button class="numpad-btn" onclick="inputNumber(1)">1</button>
+                <button class="numpad-btn" onclick="inputNumber(2)">2</button>
+                <button class="numpad-btn" onclick="inputNumber(3)">3</button>
+                <button class="numpad-btn clear" onclick="clearTimeScore()">清除</button>
+                <button class="numpad-btn" onclick="inputNumber(0)">0</button>
+                <button class="numpad-btn backspace" onclick="backspaceTimeScore()">退格</button>
+            </div>
+        </div>
+
+        <!-- 总分 -->
+        <div class="total-section">
+            <div class="total-label">总分</div>
+            <div class="total-value" id="totalScore">0</div>
+        </div>
+
+        <!-- 规则说明 -->
+        <div class="rules-section">
+            <div class="rules-title">规则</div>
+            <ol>
+                <li>总分 = 道具得分 + 时间分。</li>
+                <li>每个道具10分,最多20个道具。</li>
+                <li>时间分最高180分。</li>
+            </ol>
+        </div>
+
+        <!-- 选手签字 -->
+        <div class="signature-section">
+            <div class="signature-title">选手签字</div>
+            <div class="signature-canvas-container">
+                <canvas id="signatureCanvas"></canvas>
+                <div class="signature-placeholder" id="signaturePlaceholder">请在此处签名</div>
+            </div>
+            <div class="signature-controls">
+                <button class="btn-clear-signature" onclick="clearSignature()">清除签名</button>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="buttons">
+            <button class="btn-save-image" onclick="saveAsImage()">保存为图片</button>
+            <button class="btn-print" onclick="showPrintModal()">打印计分单</button>
+            <button class="btn-reset" onclick="resetForm()">重置</button>
+        </div>
+    </div>
+
+    <!-- 打印模态框 -->
+    <div class="print-modal" id="printModal">
+        <div class="print-modal-content">
+            <div class="print-modal-title">选择打印数量</div>
+            <label class="print-modal-label">请选择要打印的空白计分单数量:</label>
+            <div class="print-count-selector">
+                <button class="print-count-btn" onclick="selectPrintCount(1)">1</button>
+                <button class="print-count-btn" onclick="selectPrintCount(2)">2</button>
+                <button class="print-count-btn" onclick="selectPrintCount(3)">3</button>
+                <button class="print-count-btn selected" onclick="selectPrintCount(4)">4</button>
+            </div>
+            <div class="print-modal-buttons">
+                <button class="btn-modal-cancel" onclick="closePrintModal()">取消</button>
+                <button class="btn-modal-confirm" onclick="confirmPrint()">确认打印</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打印容器 (默认隐藏) -->
+    <div class="print-container" id="printContainer" style="display: none;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        const MAX_TOTAL = 20; // 道具总数
+        const MAX_TIME_SCORE = 180; // 时间分最高分
+        const counterIds = ['prop10'];
+        let selectedTeam = null;
+        let printCount = 4; // 默认打印4份
+
+        // 手写签名相关变量
+        let canvas, ctx;
+        let isDrawing = false;
+        let hasSignature = false;
+
+        // 打印相关函数
+        function showPrintModal() {
+            document.getElementById('printModal').style.display = 'flex';
+        }
+
+        function closePrintModal() {
+            document.getElementById('printModal').style.display = 'none';
+        }
+
+        function selectPrintCount(count) {
+            printCount = count;
+            document.querySelectorAll('.print-count-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        function confirmPrint() {
+            closePrintModal();
+            generatePrintContent();
+            setTimeout(() => window.print(), 100);
+        }
+
+        function generatePrintContent() {
+            const container = document.getElementById('printContainer');
+            container.innerHTML = '';
+
+            const page = document.createElement('div');
+            page.className = 'print-page';
+
+            // 页面头部
+            const header = document.createElement('div');
+            header.className = 'print-header';
+            header.innerHTML = `
+                <div>项目: 童心趣搭</div>
+                <div class="print-header-team">
+                    <div>队伍编号: _______________</div>
+                    <div>场地编号: _______________</div>
+                    <div>分区: A / B / C</div>
+                </div>
+            `;
+            page.appendChild(header);
+
+            // 计分单网格 - 始终创建4个格子
+            const grid = document.createElement('div');
+            grid.className = `print-grid count-${printCount}`;
+
+            // 始终创建4个格子,但根据printCount隐藏多余的
+            for (let i = 1; i <= 4; i++) {
+                const item = createPrintItem(i);
+                grid.appendChild(item);
+            }
+
+            page.appendChild(grid);
+
+            // 规则说明
+            const notes = document.createElement('div');
+            notes.className = 'print-notes';
+            notes.innerHTML = `
+                <ol>
+                    <li>总分 = 道具得分 + 时间分。</li>
+                    <li>每个道具10分,最多20个道具。</li>
+                    <li>时间分最高180分。</li>
+                </ol>
+            `;
+            page.appendChild(notes);
+
+            container.appendChild(page);
+        }
+
+        function createPrintItem(number) {
+            const item = document.createElement('div');
+            item.className = 'print-item';
+
+            // 判断是否需要场地编号（仅第1、3格有）
+            const needsFieldNumber = (number === 1 || number === 3);
+
+            item.innerHTML = `
+                <div class="print-item-number">${number}</div>
+                <div class="print-item-title">总分</div>
+                <div class="print-scoring">
+                    <div class="print-score-row">
+                        <div class="print-score-value">道具得分(10分/个):</div>
+                        <span class="print-multiply">X</span>
+                        <div class="print-input-line"></div>
+                        <span class="print-equals">=</span>
+                        <div class="print-result-line"></div>
+                    </div>
+                </div>
+                <div class="print-time-section">
+                    <div style="display: flex; align-items: center; padding: 1mm 0;">
+                        <span style="font-weight: bold;">时间分(最高180分):</span>
+                        <div class="print-input-line" style="margin-left: 2mm;"></div>
+                    </div>
+                </div>
+                <div class="print-info-section">
+                    <div class="print-info-item">
+                        <span class="print-info-label">选手签字:</span>
+                        <span class="print-info-input"></span>
+                    </div>
+                    ${needsFieldNumber ? '<div class="print-info-item"><span class="print-info-label">场地编号:</span><span class="print-info-input"></span></div>' : ''}
+                </div>
+            `;
+            return item;
+        }
+
+        // 初始化签名画布
+        function initSignature() {
+            canvas = document.getElementById('signatureCanvas');
+            ctx = canvas.getContext('2d');
+
+            // 设置canvas实际大小
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = 150;
+
+            // 设置绘图样式
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 鼠标事件
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // 触摸事件
+            canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            hidePlaceholder();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+            hasSignature = true;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            hidePlaceholder();
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!isDrawing) return;
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            ctx.stroke();
+            hasSignature = true;
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSignature = false;
+            showPlaceholder();
+        }
+
+        function hidePlaceholder() {
+            document.getElementById('signaturePlaceholder').style.display = 'none';
+        }
+
+        function showPlaceholder() {
+            document.getElementById('signaturePlaceholder').style.display = 'block';
+        }
+
+        // 队伍选择
+        function selectTeam(team) {
+            selectedTeam = team;
+            document.querySelectorAll('.team-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        function getTotalCount() {
+            return counterIds.reduce((sum, id) => {
+                return sum + (parseInt(document.getElementById(id).textContent) || 0);
+            }, 0);
+        }
+
+        function changeValue(id, delta) {
+            const element = document.getElementById(id);
+            let currentValue = parseInt(element.textContent) || 0;
+            let newValue = currentValue + delta;
+
+            // 不能小于0
+            if (newValue < 0) {
+                newValue = 0;
+            }
+
+            // 如果是增加操作，检查总数是否超过20
+            if (delta > 0) {
+                const currentTotal = getTotalCount();
+                const newTotal = currentTotal + delta;
+
+                if (newTotal > MAX_TOTAL) {
+                    alert(`道具总数不能超过${MAX_TOTAL}个！当前已有${currentTotal}个。`);
+                    return;
+                }
+
+                // 单项也不能超过20
+                if (newValue > MAX_TOTAL) {
+                    newValue = MAX_TOTAL;
+                }
+            }
+
+            element.textContent = newValue;
+            calculate();
+            updateCounterDisplay();
+        }
+
+        function updateCounterDisplay() {
+            const total = getTotalCount();
+            const remaining = MAX_TOTAL - total;
+
+            // 更新道具统计显示
+            document.getElementById('propUsed').textContent = total;
+            document.getElementById('propRemaining').textContent = `(剩余 ${remaining} 个)`;
+
+            // 当达到最大值时,将所有加号按钮变灰
+            document.querySelectorAll('.counter-btn:not(.minus)').forEach(btn => {
+                if (total >= MAX_TOTAL) {
+                    btn.style.opacity = '0.3';
+                } else {
+                    btn.style.opacity = '1';
+                }
+            });
+
+            // 改变道具统计区域的颜色提示
+            const propCounter = document.querySelector('.prop-counter');
+            if (total >= MAX_TOTAL) {
+                propCounter.style.backgroundColor = '#ffe8e8';
+                propCounter.style.borderColor = '#e74c3c';
+            } else {
+                propCounter.style.backgroundColor = '#e8f4f8';
+                propCounter.style.borderColor = '#3498db';
+            }
+        }
+
+        function calculate() {
+            // 计算道具得分
+            const prop10 = parseInt(document.getElementById('prop10').textContent) || 0;
+            const resultProp10 = prop10 * 10;
+            document.getElementById('resultProp10').textContent = resultProp10;
+
+            // 获取时间分
+            let timeScore = parseInt(document.getElementById('timeScore').value) || 0;
+
+            // 限制时间分不超过180
+            if (timeScore > MAX_TIME_SCORE) {
+                timeScore = MAX_TIME_SCORE;
+                document.getElementById('timeScore').value = MAX_TIME_SCORE;
+            }
+            if (timeScore < 0) {
+                timeScore = 0;
+                document.getElementById('timeScore').value = 0;
+            }
+
+            document.getElementById('timeScoreDisplay').textContent = timeScore;
+
+            // 计算总分
+            const total = resultProp10 + timeScore;
+            document.getElementById('totalScore').textContent = total;
+        }
+
+        function resetForm() {
+            if (confirm('确定要重置所有数据吗?')) {
+                document.getElementById('teamNumber').value = '';
+                document.getElementById('fieldNumber').value = '';
+                selectedTeam = null;
+                document.querySelectorAll('.team-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                document.getElementById('prop10').textContent = '0';
+                document.getElementById('timeScore').value = '0';
+                clearSignature();
+                calculate();
+                updateCounterDisplay();
+            }
+        }
+
+        // 数字键盘相关函数
+        function inputNumber(num) {
+            const timeInput = document.getElementById('timeScore');
+            let currentValue = timeInput.value || '0';
+
+            // 如果当前值是0，直接替换
+            if (currentValue === '0') {
+                currentValue = String(num);
+            } else {
+                currentValue = currentValue + String(num);
+            }
+
+            // 转换为数字并检查是否超过180
+            let newValue = parseInt(currentValue);
+            if (newValue > MAX_TIME_SCORE) {
+                newValue = MAX_TIME_SCORE;
+            }
+
+            timeInput.value = newValue;
+            calculate();
+        }
+
+        function clearTimeScore() {
+            document.getElementById('timeScore').value = '0';
+            calculate();
+        }
+
+        function backspaceTimeScore() {
+            const timeInput = document.getElementById('timeScore');
+            let currentValue = timeInput.value || '0';
+
+            // 删除最后一位数字
+            if (currentValue.length > 1) {
+                currentValue = currentValue.slice(0, -1);
+            } else {
+                currentValue = '0';
+            }
+
+            timeInput.value = currentValue;
+            calculate();
+        }
+
+        async function saveAsImage() {
+            try {
+                // 隐藏按钮区域
+                const buttonsDiv = document.querySelector('.buttons');
+                buttonsDiv.style.display = 'none';
+
+                // 使用html2canvas截图
+                const canvas = await html2canvas(document.querySelector('.score-sheet'), {
+                    backgroundColor: '#ffffff',
+                    scale: 2, // 提高清晰度
+                    logging: false,
+                    useCORS: true
+                });
+
+                // 显示按钮区域
+                buttonsDiv.style.display = 'flex';
+
+                // 转换为图片并下载
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    const timestamp = new Date().toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/[/:]/g, '-').replace(/\s/g, '_');
+                    a.download = `RoboRAVE童心趣搭计分单_${timestamp}.png`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+            } catch (error) {
+                alert('保存图片失败，请重试');
+                console.error('保存图片错误:', error);
+                // 确保按钮显示
+                document.querySelector('.buttons').style.display = 'flex';
+            }
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initSignature();
+            calculate();
+            updateCounterDisplay();
+        };
+    </script>
+</body>
+</html>
